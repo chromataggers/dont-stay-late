@@ -106,7 +106,7 @@ mark.ask{background:#f2cf4a;color:#241a05;font:700 .95rem/1.4 Arvo,serif;padding
 
 /* pictures you look at with the flashlight */
 .lamp{position:relative;overflow:hidden}
-.lamp img[src*=lifeguard]{filter:brightness(2.1)}
+.lamp img[src*=lifeguard]{filter:brightness(1.05)}
 .lamp.live{cursor:none}
 .lamp .beam{display:block;opacity:1;background:radial-gradient(circle,rgba(30,26,14,.02) 0,rgba(8,7,4,.3) clamp(70px,9vw,130px),rgba(10,8,5,.95) clamp(150px,18vw,270px))}
 
