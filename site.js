@@ -61,12 +61,19 @@
     out.gain.linearRampToValueAtTime(0.8, c.currentTime + 1.5); me.t = setTimeout(drip, 1500); heart();
     for (const n of ['power', 'water', 'knock', 'dread', 'thread', 'chair', 'rise']) need(n).catch(() => {});
   };
+  let vib = 0; const buzz = () => { if (beat > 0 && navigator.vibrate && !still && !document.hidden && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([22, 150, 16]); };
+  addEventListener('cue', e => { if (au && au.cue) au.cue(e.detail.n, e.detail.vol); });
+  addEventListener('pulse', e => { beat = e.detail; clearInterval(vib); if (beat > 0) vib = setInterval(buzz, 1150 - 520 * beat); });
   const setSound = on => {
+    try { sessionStorage.setItem('sound', on ? 1 : ''); } catch (e) { /* private window */ }
     soundBtn.setAttribute('aria-pressed', on); soundBtn.textContent = on ? 'Sound off' : 'Sound on';
     if (on && !au) makeSound();
     if (!on && au) { clearTimeout(au.t); clearTimeout(au.h); au.c.close(); au = null; }
   };
   soundBtn.addEventListener('click', () => setSound(!au));
+  // you asked for sound on the last page, so it comes back with your first click or key on this one
+  let had = ''; try { had = sessionStorage.getItem('sound'); } catch (e) { /* private window */ }
+  if (had) { const again = e => { for (const k of ['pointerup', 'keydown']) removeEventListener(k, again, true); if (!au && !(e.target.closest && e.target.closest('#sound, #quiet'))) setSound(true); }; for (const k of ['pointerup', 'keydown']) addEventListener(k, again, true); }
   document.addEventListener('visibilitychange', () => { if (au) document.hidden ? au.c.suspend() : au.c.resume(); });
 
   // ---- the walk ----
@@ -179,6 +186,17 @@
     words.append(heard, total === 1 ? 'person came in.' : 'people came in.', document.createElement('br'), mine ? `You were number ${mine}. Nobody’s signed out.` : 'Nobody’s signed out.');
     tally.append(wheels, words); tally.hidden = false;
   })().catch(() => { /* no counter today, so the page just doesn't show one */ });
+
+  // the doors that aren't open yet
+  for (const li of document.querySelectorAll('[data-door]')) {
+    const lines = li.dataset.door.replace(/'/g, '\u2019').split('|'), b = document.createElement('button'), out = document.createElement('p'); let n = 0;
+    b.type = 'button'; b.className = 'plainbtn'; b.textContent = 'Try the door'; b.setAttribute('aria-label', `Try the door: ${li.querySelector('b').textContent}`); out.className = 'answer'; out.setAttribute('role', 'status'); li.append(b, out);
+    b.addEventListener('click', () => { out.textContent = lines[Math.min(n, lines.length - 1)]; if (au && au.cue) au.cue(n ? 'chair' : 'knock', 0.8); n++; if (n === lines.length) { b.textContent = 'Leave it alone'; b.disabled = true; } if (!still) { const name = li.querySelector('b'); name.classList.remove('jolt'); void name.offsetWidth; name.classList.add('jolt'); } });
+  }
+
+  // it's the middle of the night where you are
+  const hero = $('.hero-text h1'), hour = new Date().getHours();
+  if (hero && hour < 5) { const p = document.createElement('p'); p.className = 'note'; p.textContent = `It’s ${hour || 12}:${String(new Date().getMinutes()).padStart(2, '0')}. You should be asleep.`; const box = document.createElement('div'); hero.replaceWith(box); box.append(p, hero); }
 
   // the one on the wall doesn't like being looked at
   const peek = $('.peek'); let back;
