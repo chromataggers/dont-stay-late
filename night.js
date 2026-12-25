@@ -82,6 +82,12 @@
   const shake = () => { if (!g || g.over || holding) return; g.oil = Math.min(1, g.oil + 0.24); g.noise = Math.min(1.4, g.noise + 0.26); cue('thread', 0.6); power = 1.25; if (navigator.vibrate && !still) navigator.vibrate(18); $('#shake').classList.remove('jolt'); void $('#shake').offsetWidth; $('#shake').classList.add('jolt'); };
   const hold = on => { if (!g || g.over) { holding = false; return; } if (on && (g.gasp || g.air < 0.12)) return; if (on !== holding) { holding = on; $('#cover').classList.toggle('down', on); if (on) once('cover', 'Shh.'); } };
 
+  // some app browsers block the clipboard, so there's an old-fashioned way too, and the words themselves if that fails
+  const copy = async text => {
+    try { await navigator.clipboard.writeText(text); return; } catch (e) { /* try the other way */ }
+    const t = document.createElement('textarea'); t.value = text; t.readOnly = true; t.className = 'offpage'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); $('#tellone').focus({ preventScroll: true });
+    if (!ok) { record.textContent = text; throw new Error('blocked'); }
+  };
   const caught = who => {
     const at = time(g.t); g.over = who; wantAmb = 0; pulse(0); cue('rise', 0.95); cue('dread', 0.8); if (navigator.vibrate && !still) navigator.vibrate([60, 40, 160]);
     const im = new Image(); im.alt = ''; im.src = who === 'hag' ? 'img/hag-900.webp' : 'img/lifeguard-900.webp'; got.replaceChildren(im); got.className = 'got ' + who + (still ? '' : ' lunge'); save(at, false);
@@ -93,7 +99,7 @@
     hud.hidden = true; desk.hidden = false; desk.classList.add('done'); $('#desk h1').textContent = title; $('#desk .lead').textContent = text; $('#clockin').textContent = again; showBest();
     let tellBtn = $('#tellone'); if (!tellBtn) { tellBtn = document.createElement('button'); tellBtn.id = 'tellone'; tellBtn.type = 'button'; tellBtn.className = 'plainbtn'; $('#quiet').replaceWith(tellBtn); }
     tellBtn.textContent = 'Send this to a friend';
-    tellBtn.onclick = async () => { const line = at === '6:00' ? `I finished night ${n} at the pool. Your turn.` : `I made it to ${at} on night ${n} at the pool. Do better.`, url = location.href.split(/[?#]/)[0]; try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text: line, url }); else { await navigator.clipboard.writeText(`${line} ${url}`); tellBtn.textContent = 'Copied. Paste it anywhere.'; } } catch (e) { if (e.name !== 'AbortError') tellBtn.textContent = 'Couldn’t copy it here'; } };
+    tellBtn.onclick = async () => { const line = at === '6:00' ? `I finished night ${n} at the pool. Your turn.` : `I made it to ${at} on night ${n} at the pool. Do better.`, url = location.href.split(/[?#]/)[0]; try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text: line, url }); else { await copy(`${line} ${url}`); tellBtn.textContent = 'Copied. Paste it anywhere.'; } } catch (e) { if (e.name !== 'AbortError') tellBtn.textContent = 'Copy the line below'; } };
     night.classList.remove('on'); g = null; if (title !== 'Six o’clock') wantAmb = 0.02; $('#clockin').focus({ preventScroll: true });
   }, title === 'Six o’clock' ? 2200 : 1500); };
 
