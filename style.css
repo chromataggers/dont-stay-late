@@ -244,6 +244,8 @@ blockquote{margin:0;font:1.12rem/1.7 var(--type)}
 .view{position:absolute;inset:0}
 .view canvas{display:block;width:100%;height:100%;outline:0}
 .night.on canvas{touch-action:none;cursor:none}
+.top nav{transition:opacity .6s}
+@media (min-width:1161px){body:has(.night.on) .top nav:not(:hover,:focus-within){opacity:.12}}
 .night canvas:focus-visible{box-shadow:inset 0 0 0 3px rgba(127,176,170,.55)}
 .desk{position:absolute;inset:auto 0 0;padding:150px max(var(--gut),(100vw - 1180px)/2) clamp(24px,5svh,56px);background:linear-gradient(transparent,rgba(10,8,5,.86) 38%,rgba(10,8,5,.95))}
 .desk[hidden],.hud[hidden]{display:none}
@@ -306,21 +308,6 @@ blockquote{margin:0;font:1.12rem/1.7 var(--type)}
   .shot img{height:auto;aspect-ratio:1.05}
 }
 @media(max-width:700px){
-  .night{height:auto;min-height:100svh;display:flex;flex-direction:column}
-  .view{position:relative;height:64svh;flex:none;margin-top:0}
-  .desk{position:relative;padding:0 var(--gut) 40px;margin-top:-90px;background:linear-gradient(transparent,#050403 90px)}
-  .desk.done{padding-top:0}
-  .desk:not([hidden]){display:flex;flex-direction:column}
-  .desk .go{order:1;margin:.4em 0 1.2em}
-  .desk .small{order:2;margin:0 0 1.4em}
-  .desk ul{order:3;grid-template-columns:minmax(0,1fr);gap:12px}
-  .hud{position:absolute}
-  .clock{top:86px}
-  .say{bottom:auto;top:calc(64svh + 14px);font-size:1.3rem}
-  .hands{bottom:26px;display:grid;gap:26px}
-  .hands .btn{padding-block:1.35em;font-size:1.2rem}
-  .hands .plainbtn{text-align:center;padding-top:20px}
-  .got{height:100%}
   .hero img{max-height:none}
   .hero-text{grid-template-columns:minmax(0,1fr);margin-top:-64px}
   .hero picture::after{height:26%}
@@ -352,3 +339,30 @@ blockquote{margin:0;font:1.12rem/1.7 var(--type)}
 @keyframes in{from{opacity:0}}
 @keyframes drift{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.jolt{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
+@media(max-width:700px){.top .home{padding-block:10px 6px;margin-block:-10px -2px}}
+@media(max-width:700px) and (min-height:561px){
+  .night{height:auto;min-height:100svh;display:flex;flex-direction:column}
+  .view{position:relative;height:64svh;flex:none;margin-top:0}
+  .desk{position:relative;padding:0 var(--gut) 40px;margin-top:-90px;background:linear-gradient(transparent,#050403 90px)}
+  .desk.done{padding-top:0}
+  .desk:not([hidden]){display:flex;flex-direction:column}
+  .desk .go{order:1;margin:.4em 0 1.2em}
+  .desk .small{order:2;margin:0 0 1.4em}
+  .desk ul{order:3;grid-template-columns:minmax(0,1fr);gap:12px}
+  .hud{position:absolute}
+  .clock{top:calc(64svh - 72px)}
+  .say{bottom:auto;top:calc(64svh + 14px);font-size:1.3rem}
+  .hands{bottom:26px;display:grid;gap:26px}
+  .hands .btn{padding-block:1.35em;font-size:1.2rem}
+  .hands .plainbtn{text-align:center;padding-top:20px}
+  .got{height:100%}
+}
+@media(max-height:560px) and (min-width:560px){
+  .night:not(.on){height:auto;min-height:100svh;padding-top:84px}
+  .night:not(.on) .desk{position:relative;padding-top:0;background:rgba(10,8,5,.6)}
+  .night:not(.on) .view{position:absolute;inset:0;height:100%}
+  .night.on{min-height:0}
+  .clock{top:auto;bottom:22px;left:auto;right:var(--gut)}
+  .say{bottom:96px;font-size:1.2rem}
+  .shiftno,.hands small,.hands kbd{display:none}
+}
