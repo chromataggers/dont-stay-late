@@ -54,6 +54,7 @@ mark.ask{background:#f2cf4a;color:#241a05;font:700 .95rem/1.4 Arvo,serif;padding
 .top .home img{width:230px;filter:brightness(1.35) drop-shadow(0 1px 5px #000)}
 .p-index .top .home{visibility:hidden}
 .top nav{display:flex;gap:8px 28px}
+.top nav a,.tools button{white-space:nowrap}
 .top nav a,.foot nav a{font-family:var(--type);font-size:1.08rem;text-decoration-color:transparent;padding:10px 0;text-shadow:0 1px 6px #000}
 .top nav a:hover,.top nav a[aria-current],.foot nav a:hover,.foot nav a[aria-current]{text-decoration-color:var(--late)}
 .tools{display:flex;gap:22px}
@@ -233,12 +234,12 @@ blockquote{margin:0;font:1.12rem/1.7 var(--type)}
 .foot nav{display:flex;flex-wrap:wrap;gap:2px 28px;width:min(1180px,100%);margin:0 auto 22px}
 .foot p{width:min(1180px,100%);margin:0 auto;color:var(--dim);font-size:.94rem}
 
-@media(max-width:900px){
+@media(max-width:900px){.hero picture{margin-top:78px}}
+@media(max-width:1160px){
   .js .menu{display:block;font:1.08rem/1 var(--type);color:var(--bone);background:none;border:0;padding:14px 0 14px 14px;cursor:pointer;text-shadow:0 1px 6px #000}
   .top{flex-wrap:wrap;gap:0 18px}
   .tools{gap:16px}
   .js .menu{order:1;margin-left:auto}
-  .hero picture{margin-top:78px}
   .js .top nav{order:2}
   .top nav{flex-wrap:wrap}
   .js .top nav{display:none;flex-basis:100%;flex-direction:column;gap:0}
