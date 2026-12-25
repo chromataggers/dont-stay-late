@@ -34,6 +34,7 @@
   const makeSound = () => {
     const c = new (window.AudioContext || window.webkitAudioContext)(), out = c.createGain(); out.gain.value = 0; out.connect(c.destination);
     const echo = c.createDelay(1), back = c.createGain(), wet = c.createGain(); echo.delayTime.value = 0.31; back.gain.value = 0.48; wet.gain.value = 0.5; echo.connect(back); back.connect(echo); echo.connect(wet); wet.connect(out);
+    const from = document.body.dataset.sounds; if (from) return realSound(c, out, echo, from);
     // the empty room
     const n = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3; }
     const room = c.createBufferSource(); room.buffer = n; room.loop = true; const low = c.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 240; const rg = c.createGain(); rg.gain.value = 0.5; room.connect(low).connect(rg).connect(out); room.start();
@@ -45,6 +46,20 @@
     const heart = () => { if (!au) return; if (beat > 0 && !document.hidden) { tone(62, 38, 0.16, 0.7 * beat, 'sine', 0); setTimeout(() => au && tone(54, 34, 0.18, 0.5 * beat, 'sine', 0), 190); } au.h = setTimeout(heart, 1150 - 520 * beat); };
     out.gain.linearRampToValueAtTime(0.8, c.currentTime + 1.5);
     au = { c, out, hum, tone }; au.t = setTimeout(drip, 900); heart();
+  };
+  // the pool's own sounds, fetched the first time somebody turns sound on
+  const LOOP = { hall: 32, tube: 12 };
+  const realSound = (c, out, echo, from) => {
+    const got = {}, need = n => got[n] ||= fetch(from + n + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => c.decodeAudioData(b));
+    const me = au = { c, out }, mine = () => au === me;
+    const cue = async (n, vol = 0.6, far = 0.4) => { try { const b = await need(n); if (!mine() || c.state !== 'running') return; const s = c.createBufferSource(), g = c.createGain(), e = c.createGain(); s.buffer = b; g.gain.value = vol; e.gain.value = far; s.connect(g); g.connect(out); g.connect(e); e.connect(echo); s.start(); } catch (e) { /* missing one sound is fine */ } };
+    const loop = async (n, vol) => { const g = c.createGain(); g.gain.value = vol; g.connect(out); try { const b = await need(n); if (!mine()) return g; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.5; s.loopEnd = 0.5 + LOOP[n]; s.connect(g); s.start(0, 0.5); } catch (e) { /* no loop then */ } return g; };
+    me.cue = cue; loop('hall', 0.9); me.tube = c.createGain(); loop('tube', 0.45).then(g => { me.tube = g; if (beat) g.gain.value = 0; });
+    const drip = () => { if (!mine()) return; if (!document.hidden) { cue('drip' + (1 + Math.floor(Math.random() * 4)), 0.12 + Math.random() * 0.25); if (Math.random() < 0.07) setTimeout(() => cue(Math.random() < 0.5 ? 'knock' : 'water', 0.3), 900); } me.t = setTimeout(drip, 1800 + Math.random() * 5000); };
+    const thump = (f, v, wait) => { const t = c.currentTime + wait, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.17); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g).connect(out); o.start(t); o.stop(t + 0.2); };
+    const heart = () => { if (!mine()) return; if (beat > 0 && !document.hidden) { thump(62, 0.6 * beat, 0); thump(54, 0.42 * beat, 0.19); } me.h = setTimeout(heart, 1150 - 520 * beat); };
+    out.gain.linearRampToValueAtTime(0.8, c.currentTime + 1.5); me.t = setTimeout(drip, 1500); heart();
+    for (const n of ['power', 'water', 'knock', 'dread', 'thread', 'chair', 'rise']) need(n).catch(() => {});
   };
   const setSound = on => {
     soundBtn.setAttribute('aria-pressed', on); soundBtn.textContent = on ? 'Sound off' : 'Sound on';
@@ -76,7 +91,8 @@
     w.beam.style.transform = `translate(${(w.bx - W / 2).toFixed(1)}px,${(w.by - H / 2).toFixed(1)}px)`;
     if (seg !== w.seg) {
       w.seg = seg; w.lines.forEach((l, i) => l.classList.toggle('on', i === seg)); beat = [0, 0.25, 0.6, 1, 0][seg];
-      if (au) { au.hum.gain.value = seg ? 0 : 0.014; if (seg) au.tone(150, 46, 0.35, 0.4, 'square'); }
+      if (au && au.cue) { au.tube.gain.setTargetAtTime(seg ? 0 : 0.45, au.c.currentTime, 0.03); if (seg) au.cue(['', 'power', 'water', 'knock', 'dread'][seg], [0, 0.8, 0.7, 0.6, 0.8][seg]); }
+      else if (au) { au.hum.gain.value = seg ? 0 : 0.014; if (seg) au.tone(150, 46, 0.35, 0.4, 'square'); }
     }
     return true;
   };
@@ -115,8 +131,9 @@
     let mic = null, floor = 0.01, smooth = 0, loud = 0, held = false, run = false, last = 0, state = -1, caught = 0;
     $('.try', hears).hidden = false;
     const words = ["Quiet. He hasn’t moved.", 'He turned his head.', 'He knows somebody is here. Shh.', "He heard that. He’s coming."];
-    const tell = (s, text) => { if (s !== state) { state = s; say.textContent = text; } };
-    const stop = text => { if (mic) { mic.stream.getTracks().forEach(k => k.stop()); mic.c.close(); mic = null; } listen.textContent = 'Let him listen'; if (text) tell(9, text); };
+    const tell = (s, text) => { if (s !== state) { if (au && au.cue && s < 3 && s > state && s > 0) au.cue(s === 1 ? 'thread' : 'chair', 0.7); state = s; say.textContent = text; } };
+    const hush = v => { if (au) { const g = au.out.gain; g.cancelScheduledValues(0); g.setTargetAtTime(v, au.c.currentTime, 0.1); } }; // or he'd hear the site instead of you
+    const stop = text => { if (mic) { hush(0.8); mic.stream.getTracks().forEach(k => k.stop()); mic.c.close(); mic = null; } listen.textContent = 'Let him listen'; if (text) tell(9, text); };
     const loop = t => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; let level = 0;
       if (mic) { mic.an.getFloatTimeDomainData(mic.buf); for (const v of mic.buf) level += Math.abs(v); level /= mic.buf.length; }
@@ -124,7 +141,7 @@
       smooth += (level - smooth) * (1 - Math.exp(-(level > smooth ? 14 : 5) * dt));
       const over = smooth / Math.max(0.006, floor * 1.6), mine = mic && over > 1 ? clamp(Math.log2(over) / 4.5) : 0;
       loud = held ? clamp(loud + dt * 0.55) : mic ? mine : clamp(loud - dt * 0.8);
-      if (caught) { if (t > caught) { caught = 0; } } else if (loud > 0.82) { caught = t + 2600; if (au) au.tone(70, 30, 0.9, 0.9, 'sawtooth'); }
+      if (caught) { if (t > caught) { caught = 0; } } else if (loud > 0.82) { caught = t + 2600; if (au && au.cue) { au.cue('rise', 0.9); au.cue('dread', 0.6); } else if (au) au.tone(70, 30, 0.9, 0.9, 'sawtooth'); }
       const show = caught ? 1 : loud;
       bar.style.transform = `scaleX(${loud.toFixed(3)})`; cover.style.opacity = (0.7 - show * 0.7).toFixed(3); face.style.transform = still ? '' : `scale(${(1 + show * 0.32).toFixed(3)})`;
       if (mic || held || loud > 0.02 || caught) tell(caught ? 3 : loud > 0.5 ? 2 : loud > 0.22 ? 1 : 0, words[caught ? 3 : loud > 0.5 ? 2 : loud > 0.22 ? 1 : 0]);
@@ -136,7 +153,7 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
         const c = new (window.AudioContext || window.webkitAudioContext)(), an = c.createAnalyser(); an.fftSize = 1024; c.createMediaStreamSource(stream).connect(an); // never joined to the speakers, never kept
-        mic = { stream, c, an, buf: new Float32Array(an.fftSize) }; floor = 0.01; smooth = 0; listen.textContent = 'Stop listening'; go();
+        mic = { stream, c, an, buf: new Float32Array(an.fftSize) }; floor = 0.01; smooth = 0; listen.textContent = 'Stop listening'; hush(0.06); go();
       } catch (e) { tell(9, "No microphone, so he can’t hear you. The other button works without one."); }
     });
     const press = on => e => { if (e.type.startsWith('key') && e.key !== ' ' && e.key !== 'Enter') return; if (e.type.startsWith('key')) e.preventDefault(); held = on; if (on) go(); };

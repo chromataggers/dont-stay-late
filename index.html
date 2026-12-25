@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Don't Stay Late, a VR horror tag game</title>
 <meta name="description" content="A VR horror tag game for Meta Quest 3 and 3S. You&#x27;re a stitched-up doll, the building&#x27;s closed, and you&#x27;re not the only one still in it.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src https://abacus.jasoncameron.dev; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://abacus.jasoncameron.dev; base-uri 'self'; form-action 'none'">
 <meta name="theme-color" content="#130e08">
 <link rel="canonical" href="https://chromataggers.github.io/dont-stay-late/">
 <meta property="og:type" content="website">
@@ -22,6 +22,8 @@
 <link rel="icon" href="img/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="img/touch-icon.png">
 <link rel="preload" href="fonts/AlfaSlabOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" imagesrcset="img/hero-tall-540.webp 540w, img/hero-tall-828.webp 828w, img/hero-tall-1080.webp 1080w" imagesizes="100vw" media="(max-width: 700px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="img/hero-1280.webp 1280w, img/hero-1920.webp 1920w, img/hero-2560.webp 2560w" imagesizes="100vw" media="not all and (max-width: 700px)" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="page p-index">
@@ -50,7 +52,7 @@
 
 <section class="walk" id="walk" aria-label="Walking into the pool">
 <div class="stage">
-<div class="cam"><img src="img/pool-1920.webp" srcset="img/pool-1280.webp 1280w, img/pool-1920.webp 1920w, img/pool-2560.webp 2560w" sizes="270vh" width="2560" height="960" alt="A long pool under dim ceiling lights. A woman with long black hair stands waist deep in the water." class="view" loading="lazy" decoding="async"></div>
+<div class="cam"><img src="img/pool-1920.webp" srcset="img/pool-1280.webp 1280w, img/pool-1920.webp 1920w, img/pool-2560.webp 2560w" sizes="(max-width: 800px) 900px, 270vh" width="2560" height="960" alt="A long pool under dim ceiling lights. A woman with long black hair stands waist deep in the water." class="view" loading="lazy" decoding="async"></div>
 <div class="beam" aria-hidden="true"></div>
 <div class="black" aria-hidden="true"></div>
 <div class="lines">
@@ -97,7 +99,7 @@
 <footer class="foot">
 <div class="tally" id="tally" data-from="https://abacus.jasoncameron.dev" data-key="3a0b9c6789819d0a/came-in" data-home="chromataggers.github.io" hidden></div>
 <div class="peek" aria-hidden="true"><img src="img/doll_peek.webp" width="128" height="81" alt="" loading="lazy"></div>
-<nav aria-label="More"><a href="game.html">The game</a><a href="places.html">Places & monsters</a><a href="news.html">News</a><a href="faq.html">FAQ</a><a href="community.html">Community</a><a href="press.html">Press kit</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://discord.gg/cbaDyyZKaB" rel="noopener">Discord</a></nav>
+<nav aria-label="More"><a href="game.html">The game</a><a href="places.html">Places & monsters</a><a href="news.html">News</a><a href="faq.html">FAQ</a><a href="community.html">Community</a><a href="press.html">Press kit</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="credits.html">Credits</a><a href="https://discord.gg/cbaDyyZKaB" rel="noopener">Discord</a></nav>
 <p>Don’t Stay Late is an indie game by MoonDrunkWitch Studio, still being built for Meta Quest 3 and 3S. It’s aiming for a Mature 17+ rating and hasn’t been rated yet. Not made by or connected to Meta.</p>
 </footer>
 <script src="site.js" defer></script>
