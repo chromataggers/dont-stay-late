@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chromataggers.github.io/dont-stay-late/sitemap.xml

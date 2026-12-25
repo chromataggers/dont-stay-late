@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don't Stay Late, a VR horror tag game</title>
+<meta name="description" content="A VR horror tag game for Meta Quest 3 and 3S. You&#x27;re a stitched-up doll, the building&#x27;s closed, and you&#x27;re not the only one still in it.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src https://abacus.jasoncameron.dev; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#130e08">
+<link rel="canonical" href="https://chromataggers.github.io/dont-stay-late/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Don't Stay Late">
+<meta property="og:title" content="Don&#x27;t Stay Late, a VR horror tag game">
+<meta property="og:description" content="A VR horror tag game for Meta Quest 3 and 3S. You&#x27;re a stitched-up doll, the building&#x27;s closed, and you&#x27;re not the only one still in it.">
+<meta property="og:url" content="https://chromataggers.github.io/dont-stay-late/">
+<meta property="og:image" content="https://chromataggers.github.io/dont-stay-late/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three stitched dolls beside an indoor pool, with a giant doll behind them and something standing in the water.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="img/touch-icon.png">
+<link rel="preload" href="fonts/AlfaSlabOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page p-index">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+<a class="home" href="index.html" aria-current="page"><img src="img/logo-420.webp" width="420" height="34" alt="Don't Stay Late, home"></a>
+<div class="tools" hidden><button type="button" id="lights" aria-pressed="false">Lights off</button><button type="button" id="sound" aria-pressed="false">Sound on</button></div>
+<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><a href="game.html">The game</a><a href="places.html">Places & monsters</a><a href="news.html">News</a><a href="faq.html">FAQ</a><a href="community.html">Community</a></nav>
+</header>
+<main id="main">
+<section class="hero">
+<picture>
+<source media="(max-width: 700px)" srcset="img/hero-tall-540.webp 540w, img/hero-tall-828.webp 828w, img/hero-tall-1080.webp 1080w" sizes="100vw" width="1080" height="1350">
+<img src="img/hero-1920.webp" srcset="img/hero-1280.webp 1280w, img/hero-1920.webp 1920w, img/hero-2560.webp 2560w" sizes="100vw" width="2560" height="1440" fetchpriority="high" alt="Letters on chains spell Don't Stay Late over a dim indoor pool. Three stitched dolls crouch on the tiles. A giant rag doll leans over them, and a woman with long wet hair stands in the water.">
+<span class="haze" aria-hidden="true"></span><span class="dip" aria-hidden="true"></span>
+</picture>
+<div class="hero-text">
+<h1><span class="vh">Don’t Stay Late. </span>Everyone else went home.</h1>
+<div>
+<p>It’s a VR horror tag game I’m making for Meta Quest 3 and 3S. You’re a stitched-up doll, the building’s closed, and you’re not the only one still in it.</p>
+<p class="go"><a class="btn" href="game.html">See how it plays</a> <a href="news.html">What I’m working on</a></p>
+</div>
+</div>
+</section>
+
+<section class="walk" id="walk" aria-label="Walking into the pool">
+<div class="stage">
+<div class="cam"><img src="img/pool-1920.webp" srcset="img/pool-1280.webp 1280w, img/pool-1920.webp 1920w, img/pool-2560.webp 2560w" sizes="270vh" width="2560" height="960" alt="A long pool under dim ceiling lights. A woman with long black hair stands waist deep in the water." class="view" loading="lazy" decoding="async"></div>
+<div class="beam" aria-hidden="true"></div>
+<div class="black" aria-hidden="true"></div>
+<div class="lines">
+<p>The pool’s closed. Somebody left the lights on.</p>
+<p>Not anymore. <span>You’ve got a flashlight. Use it.</span></p>
+<p>She was farther away before.</p>
+<p>Don’t shout.</p>
+<p>You should’ve gone home.</p>
+</div>
+</div>
+</section>
+
+<section class="split">
+<div class="shot"><img src="img/teal-720.webp" srcset="img/teal-720.webp 720w" sizes="(max-width: 800px) 100vw, 55vw" width="720" height="612" alt="A teal felt doll with button eyes, a stitched smile and patches on its belly, resting on its two big hands beside the pool." loading="lazy" decoding="async"></div>
+<div>
+<h2>You are the doll</h2>
+<p>Your hands are how you get around. Put them on the floor and push. Shove off a wall to jump, grab a pillar and climb it. There’s no stick to walk with, so when you panic it shows.</p>
+<p>Some rounds are just tag with your friends, up to ten of you in a room. Night rounds have a monster in there too.</p>
+<p><a href="game.html">How a round goes</a></p>
+</div>
+</section>
+
+<section class="hears" id="hears">
+<div class="face"><img src="img/watcher-1080.webp" srcset="img/watcher-640.webp 640w, img/watcher-1080.webp 1080w" sizes="(max-width: 800px) 100vw, 60vw" width="1080" height="840" alt="The outline of a huge rag doll with ragged hair, barely visible in the dark." loading="lazy" decoding="async"><div class="black" aria-hidden="true"></div></div>
+<div class="wrap">
+<h2>It can hear you</h2>
+<p>On night rounds the monster listens to your real voice. Whisper and you’re probably fine. Yell at your friend for shutting you out of the locker and it’s coming over.</p>
+<div class="try" hidden>
+<p id="heard" aria-live="polite">He’s in here somewhere. See how loud you can get before he notices.</p>
+<div class="meter" aria-hidden="true"><i></i></div>
+<p class="go"><button class="btn" type="button" id="listen">Let him listen</button> <button class="plainbtn" type="button" id="noise">No mic? Hold this to make noise</button></p>
+<p class="small">Uses your microphone only if you say yes. The sound never leaves this page and nothing’s saved.</p>
+</div>
+<p><a href="places.html">Who else is in the building</a></p>
+</div>
+</section>
+
+<section class="wrap latest">
+<h2>Notes from the night shift</h2>
+<ul class="posts"><li><a href="news-new-pictures.html"><h3>New pictures, and the Lifeguard got big</h3><p>The dolls got their stitches redone, and I finally have pictures I want to show people.</p><time datetime="2026-12-24">24 December 2026</time></a></li><li><a href="news-hearing-you.html"><h3>How the monster hears you</h3><p>It gets a number, not your voice. Here’s how that works and why I did it that way.</p><time datetime="2026-12-24">24 December 2026</time></a></li><li><a href="news-pool-ripples.html"><h3>The pool looked like two different pools</h3><p>One side had nice ripples. The other side was flat. It was not the lights.</p><time datetime="2026-12-24">24 December 2026</time></a></li></ul>
+<p><a href="news.html">All the news</a></p>
+</section>
+</main>
+<footer class="foot">
+<div class="tally" id="tally" data-from="https://abacus.jasoncameron.dev" data-key="3a0b9c6789819d0a/came-in" data-home="chromataggers.github.io" hidden></div>
+<div class="peek" aria-hidden="true"><img src="img/doll_peek.webp" width="128" height="81" alt="" loading="lazy"></div>
+<nav aria-label="More"><a href="game.html">The game</a><a href="places.html">Places & monsters</a><a href="news.html">News</a><a href="faq.html">FAQ</a><a href="community.html">Community</a><a href="press.html">Press kit</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+<p>Don’t Stay Late is an indie game, still being built for Meta Quest 3 and 3S. It’s aiming for a Mature 17+ rating and hasn’t been rated yet. Not made by or connected to Meta.</p>
+</footer>
+<script src="site.js" defer></script>
+</body>
+</html>
