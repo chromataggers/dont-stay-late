@@ -73,7 +73,7 @@
     $('#clockin').disabled = true; $('#clockin').textContent = 'One second';
     try { await Promise.all(['empty', ...Object.keys(WHO)].map(load)); } catch (e) { $('#clockin').disabled = false; $('#clockin').textContent = 'Try again'; record.textContent = 'The pool didn’t load. Check your connection and try again.'; return; }
     $('#clockin').disabled = false; desk.hidden = true; hud.hidden = false; got.className = 'got'; got.replaceChildren(); night.classList.remove('over'); night.classList.add('on'); $('#shiftno').textContent = `Night ${shiftNo}`;
-    const quick = Math.min(1.9, 1 + (shiftNo - 1) * 0.16);
+    const quick = shiftNo === 1 ? 0.8 : Math.min(1.9, 1 + (shiftNo - 1) * 0.16);
     if (aim.x === 0.63 && aim.y === 0.27) { aim.x = 0.35; aim.y = 0.6; }  // hasn't touched it yet
     g = { t: 0, oil: 1, air: 1, noise: 0, quick, hag: { far: FAR[0], s: 0, t: 0, lit: 0, next: 5 / quick }, lg: { s: 0, t: 0, calm: 0, next: rnd(11, 14) / quick }, gasp: false, told: {}, over: null };
     wantAmb = 0.045; power = 0; keys.clear(); holding = false; cue('power', 0.8); tell('Lights out. Watch the water.', 4); night.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); cv.focus({ preventScroll: true }); wake();
@@ -104,13 +104,13 @@
     if (!holding) g.oil = Math.max(0, g.oil - dt / 19); g.noise = Math.max(0, g.noise - dt * 0.24);
     if (holding) { g.air -= dt / 4.6; if (g.air <= 0) { g.air = 0; g.gasp = true; holding = false; $('#cover').classList.remove('down'); g.noise += 0.55; tell('You had to breathe.', 2.5); cue('chair', 0.5); } } else { g.air = Math.min(1, g.air + dt / 13); if (g.air > 0.25) g.gasp = false; }
     if (g.oil < 0.28) once('oil', 'Your lantern’s going. Shake it.');
-    const h = g.hag, l = g.lg, both = holding ? 1.2 + 0.1 * Math.min(6, shiftNo) : l.s > 0 ? 0.8 : 1, need = Math.min(1.7, 0.8 + 0.1 * shiftNo);
+    const h = g.hag, l = g.lg, both = holding ? 1.2 + 0.1 * Math.min(6, shiftNo) : l.s > 0 ? 0.8 : 1, easy = shiftNo === 1, need = easy ? 0.6 : Math.min(1.7, 0.8 + 0.1 * shiftNo);  // the first night's a gentle one
     // her: moves when you're not looking, sinks when you are
     h.t += dt * both;
     if (h.s === 0) { if (h.t > h.next) { h.s = 1; h.t = 0; h.lit = 0; const other = FAR.filter(n => n !== h.far); h.far = other[Math.floor(Math.random() * other.length)]; const a = WHO[h.far].at; ripple(a[0], WET + 0.03, 0.9); cue('water', 0.55); once('hag', 'Something moved in the water.'); } }
     else {
       if (lightOn(herPic(h))) { h.lit += dt; h.t = Math.max(0, h.t - dt); if (h.lit > need * (0.7 + 0.3 * h.s)) { ripple(WHO[herPic(h)].at[0], WET + 0.03 + h.s * 0.05, 1); cue('drip' + (1 + Math.floor(Math.random() * 4)), 0.6); h.s = 0; h.t = 0; h.lit = 0; h.next = rnd(2.2, 4.4) / g.quick; once('sunk', 'She went back under.'); } }
-      else { h.lit = Math.max(0, h.lit - dt * 0.5); const wait = [0, 3.9, 3.1, 2.3][h.s] / g.quick; if (h.t > wait) { h.t = 0; h.s++; if (h.s > 3) return caught('hag'); ripple(WHO[herPic(h)].at[0], WET + 0.04 + h.s * 0.05, 1); cue('water', 0.45 + h.s * 0.15); if (h.s === 2) once('near', 'She’s closer.'); } }
+      else { h.lit = Math.max(0, h.lit - dt * (easy ? 0.15 : 0.5)); const wait = [0, 3.9, 3.1, 2.3][h.s] / g.quick; if (h.t > wait) { h.t = 0; h.s++; if (h.s > 3) return caught('hag'); ripple(WHO[herPic(h)].at[0], WET + 0.04 + h.s * 0.05, 1); cue('water', 0.45 + h.s * 0.15); if (h.s === 2) once('near', easy ? 'She’s closer. Hold your light on her.' : 'She’s closer.'); } }
     }
     // him: wakes up for noise, and when nobody's kept an eye on him
     if (l.s === 0) { if (h.s < 2) l.t = Math.max(0, l.t + (onHim() ? -2.2 * dt : dt)); if (g.noise > 0.68 || l.t > l.next) { l.s = 1; l.t = 0; l.calm = 0; cue('chair', 0.9); tell(g.told.up ? 'He’s awake.' : 'He’s awake. Cover your mouth.', 3); g.told.up = 1; } }
