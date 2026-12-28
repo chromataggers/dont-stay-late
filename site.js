@@ -111,6 +111,8 @@
     const move = e => { o.over = true; o.t = performance.now(); }; el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move); el.addEventListener('pointerleave', () => { o.over = false; });
     return o;
   });
+  // some of them only move while they're off your screen
+  for (const el of document.querySelectorAll('[data-creep]')) { let n = 0, seen = false; new IntersectionObserver(([e]) => { if (e.isIntersecting) seen = true; else if (seen && n < 3) { seen = false; el.dataset.creep = ++n; } }).observe(el); }
   const stepLamp = (o, t) => {
     const r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false;
     const on = o.over && performance.now() - o.t < 4000, [sx, sy] = sway(t + o.ax * 9000), x = on ? hand.x - r.left : (o.ax + sx * 1.3) * r.width, y = on ? hand.y - r.top : (o.ay + sy) * r.height;

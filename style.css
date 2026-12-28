@@ -112,6 +112,25 @@ mark.ask{background:#f2cf4a;color:#241a05;font:700 .95rem/1.4 Arvo,serif;padding
 .lamp.live{cursor:none}
 .lamp .beam{display:block;opacity:1;background:radial-gradient(circle,rgba(30,26,14,.02) 0,rgba(8,7,4,.3) clamp(70px,9vw,130px),rgba(10,8,5,.95) clamp(150px,18vw,270px))}
 
+/* everyone who's still in the building */
+.faces{list-style:none;padding:0;margin:clamp(34px,5vw,64px) 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(38px,5vw,68px) clamp(18px,2.4vw,34px)}
+.faces li{grid-column:span 2;max-width:none}
+.faces .tenth{grid-column:3/span 2}
+.faces .lamp{aspect-ratio:5/6;-webkit-mask:radial-gradient(ellipse 62% 60% at 50% 48%,#000 66%,transparent);mask:radial-gradient(ellipse 62% 60% at 50% 48%,#000 66%,transparent)}
+.faces img{width:100%;height:100%;object-fit:cover;filter:brightness(1.5) contrast(1.04)}
+.faces img[src*=pincushion]{filter:brightness(2.3)}
+.faces img[src*=spider]{filter:brightness(1.9)}
+article.post>img[src*=m-]{filter:brightness(1.7)}
+.faces h2{font-size:clamp(1.45rem,2.3vw,1.95rem);margin:.5em 0 .1em}
+.faces p{margin:.3em 0 0}
+.who>.small{margin-inline:0}
+.faces .at{font-family:var(--type);color:var(--water);margin:0}
+.faces [data-creep="1"] img{transform:scale(1.12) translateY(2%)}
+.faces [data-creep="2"] img{transform:scale(1.28) translateY(5%)}
+.faces [data-creep="3"] img{transform:scale(1.5) translateY(9%)}
+@media (max-width:1000px){.faces{grid-template-columns:repeat(2,minmax(0,1fr))}.faces li,.faces .tenth{grid-column:auto}}
+@media (max-width:620px){.faces{grid-template-columns:minmax(0,1fr)}}
+
 /* the whole building with the lights off */
 #dark{position:fixed;inset:-100%;z-index:4;pointer-events:none;background:radial-gradient(circle,rgba(40,34,18,0) 0,rgba(8,7,4,.12) 20vmax,rgba(4,3,2,.93) 36vmax)}
 
@@ -138,6 +157,7 @@ mark.ask{background:#f2cf4a;color:#241a05;font:700 .95rem/1.4 Arvo,serif;padding
 .head{position:relative;--h:clamp(360px,62svh,640px)}
 .head>img{width:100%;height:var(--h);object-fit:cover;object-position:50% 14%}
 .p-places .head>img{object-position:30% 30%}
+@media (max-width:700px){.p-places .head>img{object-position:66% 30%}}
 .p-community .head>img{object-position:60% 8%}
 .p-news .head>img{object-position:50% 12%}
 .p-press .head>img{object-position:50% 14%}
