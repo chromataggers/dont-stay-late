@@ -82,17 +82,25 @@
     walk.classList.add('live');
     w = { img: $('.cam img', walk), cam: $('.cam', walk), beam: $('.beam', walk), black: $('.black', walk), lines: [...walk.querySelectorAll('.lines p')], seg: -1 };
   }
+  // how far away she is each time the light comes back: size, across, how deep in the picture she stands
+  const near4 = [null, [0.2, 0.62, 0.57], [0.42, 0.58, 0.75], [0.86, 0.55, 1.1], null], alone = w && window.alive && alive.find(walk);
+  if (w && !alone) { w.img.srcset = ''; w.img.src = 'img/hero-1920.webp'; } // no moving picture here, so she's in the plain one
   const cuts = [0.2, 0.44, 0.66, 0.88], zoom = [1, 1.35, 1.95, 2.75, 2.75];
   const stepWalk = t => {
     const r = walk.getBoundingClientRect(), W = innerWidth, H = $('.stage', walk).clientHeight; if (r.top > H || r.bottom < 0) { if (beat) beat = 0; return false; }
     const p = clamp(-r.top / (r.height - H)); let seg = 0; while (seg < 4 && p >= cuts[seg]) seg++;
     const from = seg ? cuts[seg - 1] : 0, to = seg < 4 ? cuts[seg] : 1, q = (p - from) / (to - from);
     // where her head is on the screen, whatever shape the screen is
-    const iw = w.img.naturalWidth || 2560, ih = w.img.naturalHeight || 960, s = Math.max(W / iw, H / ih), hx = (W - iw * s) * 0.25 + iw * s * 0.30, hy = (H - ih * s) * 0.5 + ih * s * 0.34;
+    const iw = w.img.naturalWidth || 2560, ih = w.img.naturalHeight || 960, s = Math.max(W / iw, H / ih), hx = (W - iw * s) * 0.25 + iw * s * 0.755, hy = (H - ih * s) * 0.5 + ih * s * 0.36;
     w.cam.style.transformOrigin = `${hx}px ${hy}px`; w.cam.style.transform = `scale(${(zoom[seg] * (1 + q * 0.12)).toFixed(4)})`;
     // black around every cut, and for good at the end
     let near = 1; for (const c of cuts) near = Math.min(near, Math.abs(p - c)); w.black.style.opacity = seg === 4 ? 1 : clamp(1.5 - near / 0.022);
-    w.beam.style.opacity = seg ? 1 : 0;
+    if (alone && alone.shown) {
+      const n = near4[seg], phone = W < H, s = n ? n[0] * (1 + q * 0.07) : 0; w.cam.style.transform = ''; w.beam.style.opacity = 0;
+      alone.keep = true; alone.zoom = [1, 1.12, 1.16, 1.12, 1.12][seg] * (1 + q * 0.09); alone.cx = n ? n[1] + 0.02 : phone ? 0.36 : 0.5; alone.cy = n ? 0.5 : 0.52; alone.amb = seg ? 0.13 : 1; alone.beam = seg ? 1.25 : 0; alone.spot = n ? [n[1] + (seg === 1 ? 0.05 : 0.03), n[2] - s * 0.62] : [0.4, 0.5];
+      alone.fig = n ? { s, x: n[1] - 0.744, y: n[2] - 1, a: 1 } : { s: 1, x: 0, y: 0, a: 0 };
+      if (n && n[2] < 1 && t > (w.ring || 0)) { w.ring = t + 2300; alone.rings.unshift([n[1], n[2], 0.05, 0.5]); alone.rings.length = Math.min(4, alone.rings.length); }
+    } else w.beam.style.opacity = seg ? 1 : 0;
     const fresh = performance.now() - hand.at < 2500, [sx, sy] = sway(t); const bx = fresh ? hand.x : hx + (sx + 0.03) * W, by = fresh ? hand.y - Math.max(0, r.top) : hy + (sy + 0.03) * H;
     w.bx = w.bx === undefined ? bx : w.bx + (bx - w.bx) * 0.16; w.by = w.by === undefined ? by : w.by + (by - w.by) * 0.16;
     w.beam.style.transform = `translate(${(w.bx - W / 2).toFixed(1)}px,${(w.by - H / 2).toFixed(1)}px)`;
@@ -104,9 +112,24 @@
     return true;
   };
 
+  // ---- the front door: she only moves when your light isn't on her ----
+  const front = window.alive && $('.hero') && alive.find($('.hero')), hint = $('#hint');
+  if (front) {
+    const steps = [[1, 0, 0], [1.14, -0.01, 0.05], [1.34, -0.03, 0.14], [1.75, -0.07, 0.36]], say = ['Keep your light on her.', 'She moved.', 'She does that when you look away.', 'Put the light back on her. Now.'];
+    let n = 0, want = 0, off = 0, on = 0; hint.textContent = say[0]; front.img.addEventListener('alive', () => { hint.hidden = false; root.classList.add('lit'); }, { once: true });
+    const cue = (n, vol) => dispatchEvent(new CustomEvent('cue', { detail: { n, vol } }));
+    front.step = (o, dt) => {
+      const W = alive.wires; o.fig.s = steps[n][0]; o.fig.x = steps[n][1]; o.fig.y = steps[n][2];
+      if (want !== n) { if (W.dip > 0 && W.dip < 0.55 && W.deep > 0.85) { n = want; hint.textContent = say[n]; cue(n > 1 ? 'knock' : 'water', 0.7); } else if (!W.dip) { W.force = 0.96; W.next = 0; } return; }
+      if (!o.lamp || performance.now() - alive.hand.at > 3500) { off = Math.max(0, off - dt); return; }
+      const fx = 0.744 + 0.012 * o.fig.s + o.fig.x, fy = 1 - 0.64 * o.fig.s + o.fig.y, far = Math.hypot((o.lamp[0] - fx) * 16 / 9, o.lamp[1] - fy);
+      if (far < 0.26 * o.fig.s) { on += dt; off = 0; if (on > 2.5 && n) { want = n - 1; on = 0; } } else { off += dt; on = 0; if (off > 3.2 && n < 3) { want = n + 1; off = 0; } }
+    };
+  }
+
   // ---- pictures you light up yourself ----
   const lamps = [...document.querySelectorAll('.lamp')].map(el => {
-    const beam = document.createElement('div'); beam.className = 'beam'; beam.setAttribute('aria-hidden', 'true'); el.append(beam); el.classList.add('live');
+    const beam = document.createElement('div'); beam.className = 'beam'; beam.setAttribute('aria-hidden', 'true'); el.append(beam); el.classList.add('live'); const pic = $('img[data-map]', el); if (pic) pic.addEventListener('alive', () => beam.remove(), { once: true });
     const [ax, ay] = el.dataset.at.split(' ').map(v => v / 100), o = { el, beam, ax, ay, over: false };
     const move = e => { o.over = true; o.t = performance.now(); }; el.addEventListener('pointermove', move); el.addEventListener('pointerdown', move); el.addEventListener('pointerleave', () => { o.over = false; });
     return o;
@@ -136,13 +159,14 @@
   // ---- it can hear you: the same sums the game uses ----
   const hears = $('#hears');
   if (hears) {
-    const face = $('.face img', hears), cover = $('.face .black', hears), bar = $('.meter i', hears), say = $('#heard'), listen = $('#listen'), noise = $('#noise');
+    const ear = window.alive && alive.find($('.face', hears)), face = $('.face img', hears), cover = $('.face .black', hears), bar = $('.meter i', hears), say = $('#heard'), listen = $('#listen'), noise = $('#noise');
+    if (ear) { ear.cx = 0.5; ear.cy = 0.42; ear.img.addEventListener('alive', () => { cover.style.opacity = 0; }, { once: true }); }
     let mic = null, floor = 0.01, smooth = 0, loud = 0, held = false, run = false, last = 0, state = -1, caught = 0;
     $('.try', hears).hidden = false;
-    const words = ["Quiet. He hasn’t moved.", 'He turned his head.', 'He knows somebody is here. Shh.', "He heard that. He’s coming."];
+    const words = ["Quiet. They haven’t moved.", 'They turned their head.', 'They know somebody is here. Shh.', "They heard that. They’re coming."];
     const tell = (s, text) => { if (s !== state) { if (au && au.cue && s < 3 && s > state && s > 0) au.cue(s === 1 ? 'thread' : 'chair', 0.7); state = s; say.textContent = text; } };
-    const hush = v => { if (au) { const g = au.out.gain; g.cancelScheduledValues(0); g.setTargetAtTime(v, au.c.currentTime, 0.1); } }; // or he'd hear the site instead of you
-    const stop = text => { if (mic) { hush(0.8); mic.stream.getTracks().forEach(k => k.stop()); mic.c.close(); mic = null; } listen.textContent = 'Let him listen'; if (text) tell(9, text); };
+    const hush = v => { if (au) { const g = au.out.gain; g.cancelScheduledValues(0); g.setTargetAtTime(v, au.c.currentTime, 0.1); } }; // or they'd hear the site instead of you
+    const stop = text => { if (mic) { hush(0.8); mic.stream.getTracks().forEach(k => k.stop()); mic.c.close(); mic = null; } listen.textContent = 'Let them listen'; if (text) tell(9, text); };
     const loop = t => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; let level = 0;
       if (mic) { mic.an.getFloatTimeDomainData(mic.buf); for (const v of mic.buf) level += Math.abs(v); level /= mic.buf.length; }
@@ -152,23 +176,24 @@
       loud = held ? clamp(loud + dt * 0.55) : mic ? mine : clamp(loud - dt * 0.8);
       if (caught) { if (t > caught) { caught = 0; } } else if (loud > 0.82) { caught = t + 2600; if (au && au.cue) { au.cue('rise', 0.9); au.cue('dread', 0.6); } else if (au) au.tone(70, 30, 0.9, 0.9, 'sawtooth'); }
       const show = caught ? 1 : loud;
-      bar.style.transform = `scaleX(${loud.toFixed(3)})`; cover.style.opacity = (0.7 - show * 0.7).toFixed(3); face.style.transform = still ? '' : `scale(${(1 + show * 0.32).toFixed(3)})`;
+      bar.style.transform = `scaleX(${loud.toFixed(3)})`;
+      if (ear && ear.shown) { cover.style.opacity = 0; ear.zoom = 1 + show * 0.75; ear.cx = 0.5; ear.cy = 0.42 - show * 0.09; ear.amb = 0.42 + show * 0.43; ear.live = 1 + show * 1.6; } else cover.style.opacity = (0.7 - show * 0.7).toFixed(3); face.style.transform = still ? '' : `scale(${(1 + show * 0.32).toFixed(3)})`;
       if (mic || held || loud > 0.02 || caught) tell(caught ? 3 : loud > 0.5 ? 2 : loud > 0.22 ? 1 : 0, words[caught ? 3 : loud > 0.5 ? 2 : loud > 0.22 ? 1 : 0]);
-      run = !!mic || held || loud > 0.005 || !!caught; if (run) requestAnimationFrame(loop); else tell(8, 'It’s quiet again. He’s still listening.');
+      run = !!mic || held || loud > 0.005 || !!caught; if (run) requestAnimationFrame(loop); else tell(8, 'It’s quiet again. They’re still listening.');
     };
     const go = () => { if (!run) { run = true; last = performance.now(); requestAnimationFrame(loop); } };
     listen.addEventListener('click', async () => {
-      if (mic) { stop('Okay. He stopped listening.'); return; }
+      if (mic) { stop('Okay. They stopped listening.'); return; }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
         const c = new (window.AudioContext || window.webkitAudioContext)(), an = c.createAnalyser(); an.fftSize = 1024; c.createMediaStreamSource(stream).connect(an); // never joined to the speakers, never kept
         mic = { stream, c, an, buf: new Float32Array(an.fftSize) }; floor = 0.01; smooth = 0; listen.textContent = 'Stop listening'; hush(0.06); go();
-      } catch (e) { tell(9, "No microphone, so he can’t hear you. The other button works without one."); }
+      } catch (e) { tell(9, "No microphone, so they can’t hear you. The other button works without one."); }
     });
     const press = on => e => { if (e.type.startsWith('key') && e.key !== ' ' && e.key !== 'Enter') return; if (e.type.startsWith('key')) e.preventDefault(); held = on; if (on) go(); };
     noise.addEventListener('pointerdown', press(true)); noise.addEventListener('keydown', press(true)); noise.addEventListener('keyup', press(false)); noise.addEventListener('blur', () => { held = false; }); noise.addEventListener('contextmenu', e => e.preventDefault());
     for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { held = false; });
-    new IntersectionObserver(([e]) => { if (!e.isIntersecting && mic) stop('He stopped listening when you walked off.'); }).observe(hears);
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting && mic) stop('They stopped listening when you walked off.'); }).observe(hears);
     addEventListener('pagehide', () => stop()); document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   }
 
