@@ -84,6 +84,7 @@
   }
   // how far away she is each time the light comes back: size, across, how deep in the picture she stands
   const near4 = [null, [0.2, 0.62, 0.57], [0.42, 0.58, 0.75], [0.86, 0.55, 1.1], null], alone = w && window.alive && alive.find(walk);
+  if (alone) { alone.snap = true; alone.beam = 0; }
   if (w && !alone) { w.img.srcset = ''; w.img.src = 'img/hero-1920.webp'; } // no moving picture here, so she's in the plain one
   const cuts = [0.2, 0.44, 0.66, 0.88], zoom = [1, 1.35, 1.95, 2.75, 2.75];
   const stepWalk = t => {

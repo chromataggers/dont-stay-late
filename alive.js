@@ -85,7 +85,7 @@
     c.className = 'alive'; c.setAttribute('aria-hidden', 'true'); img.after(c);
     const place = () => { const w = img.offsetWidth, h = img.offsetHeight; if (!w || !h) return; const s = getComputedStyle(img); Object.assign(c.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: w + 'px', height: h + 'px' }); c.style.maskImage = c.style.webkitMaskImage = s.maskImage || s.webkitMaskImage || 'none'; const p = s.objectPosition.split(' ').map(v => v.endsWith('%') ? parseFloat(v) / 100 : 0.5); o.ox = p[0]; o.oy = p[1]; if (d.tall) o.cx = /tall/.test(img.currentSrc) ? d.tall / 100 : null; const q = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(1.5e6 / (w * h))) * fine; o.w = c.width = Math.max(2, Math.round(w * q)); o.h = c.height = Math.max(2, Math.round(h * q)); o.box = null; wake(); };
     o.place = place; new ResizeObserver(place).observe(img);
-    new IntersectionObserver(([e]) => { o.seen = e.isIntersecting; if (o.seen) { start(o); wake(); } }, { rootMargin: '120px' }).observe(img);
+    new IntersectionObserver(([e]) => { o.seen = e.isIntersecting; if (o.seen) { start(o); wake(); } }, { rootMargin: '900px' }).observe(img);
     const box = img.closest('.lamp') || img.parentNode; box.addEventListener('pointermove', () => { o.over = performance.now(); }, { passive: true }); box.addEventListener('pointerdown', e => { o.over = performance.now(); splash(o, e.clientX, e.clientY); }, { passive: true }); box.addEventListener('pointerleave', () => { o.over = 0; });
     all.push(o); return o;
   };
@@ -94,7 +94,7 @@
     try {
       if (!o.img.complete || !o.img.naturalWidth) await new Promise((ok, no) => { o.img.addEventListener('load', ok, { once: true }); o.img.addEventListener('error', no, { once: true }); });
       if (!o.map) { o.pic = o.img; o.map = await get(d.map); const n = /tall/.test(o.img.currentSrc) ? 1920 : +(/-(\d+)\.webp/.exec(o.img.currentSrc) || [0, 1920])[1]; if (d.bg) o.pic = await get(`${d.bg}-${n}.webp`); if (d.fig) o.figure = await get(`${d.fig}-${n}.webp`); }
-      o.place(); o.ready = true; o.fade = 0; o.go = 0; wake();
+      o.place(); o.ready = true; o.fade = o.snap ? 0.99 : 0; o.go = 0; wake();
     } catch (e) { /* it stays a plain picture */ } o.busy = false;
   };
   const view = o => { const iw = o.pic.naturalWidth, ih = o.pic.naturalHeight, a = o.w / o.h, b = iw / ih, z = o.zoom, w = Math.min(1, a / b) / z, h = Math.min(1, b / a) / z; let x = o.cx === null ? (1 - w) * o.ox : clamp(o.cx - w / 2, 0, 1 - w), y = o.cy === null ? (1 - h) * o.oy : clamp(o.cy - h / 2, 0, 1 - h); return [x, y, w, h]; };
